@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEOR BAMS Library & Subject Quiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0f4c2e;
+            --primary-light: #1b5e20;
+            --accent-blue: #0b4f6c;
+            --gold: #d4af37;
+            --background: #f4f9f4;
+            --surface: #ffffff;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --border: #e2e8f0;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --notification-bg: #fff9db;
+        }
+
+        [data-theme="dark"] {
+            --primary: #1b5e20;
+            --primary-light: #2e7d32;
+            --accent-blue: #0f5257;
+            --gold: #ffd700;
+            --background: #121212;
+            --surface: #1e1e1e;
+            --text: #f5f5f5;
+            --text-light: #b0bec5;
+            --border: #333333;
+            --success: #81c784;
+            --danger: #e57373;
+            --notification-bg: #2d2a1e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background-color 0.2s, color 0.2s; }
+        body { background-color: var(--background); color: var(--text); line-height: 1.6; }
+        #loginPage { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, var(--background) 0%, var(--border) 100%); padding: 20px; }
+        
+        .login-card { background: var(--surface); padding: 2.5rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); max-width: 420px; width: 100%; text-align: center; border: 1px solid var(--border); }
+        .app-logo { width: 130px; height: 130px; margin: 0 auto 1.5rem auto; border-radius: 50%; background-color: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; overflow: hidden; border: 2px solid var(--primary); }
+        .app-logo img { width: 100%; height: 100%; object-fit: cover; }
+        .input-box { width: 100%; padding: 12px 16px; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; outline: none; background: var(--surface); color: var(--text); }
+        .input-box:focus { border-color: var(--primary); }
+
+        #appDashboard, #pdfViewerPage, #quizPage, #subjectDetailPage, #directPaymentPage, #adminMessagesPage, #userChatPage { display: none; }
+
+        header { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; padding: 1.5rem 1rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .header-content { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; }
+        .search-bar { padding: 12px 24px; border: none; border-radius: 50px; font-size: 1rem; width: 100%; max-width: 250px; outline: none; background: var(--surface); color: var(--text); }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .status-banner { background-color: #ffe082; color: #5d4037; text-align: center; padding: 10px; font-weight: bold; font-size: 0.9rem; }
+        .status-banner.premium { background-color: #c8e6c9; color: #1b5e20; }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        
+        .notification-panel { background-color: var(--notification-bg); border: 1px solid var(--gold); border-radius: 12px; padding: 15px; margin-bottom: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .notification-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; color: var(--primary); margin-bottom: 10px; font-size: 1.05rem; }
+        .notification-list { display: flex; flex-direction: column; gap: 8px; }
+        .notification-item { background: var(--surface); padding: 10px 14px; border-radius: 8px; border-left: 4px solid var(--gold); display: flex; justify-content: space-between; align-items: center; }
+        .new-badge { background-color: var(--danger); color: white; padding: 2px 6px; font-size: 0.7rem; font-weight: bold; border-radius: 4px; animation: blink 1.2s infinite; margin-right: 6px; }
+        @keyframes blink { 0% {opacity: 1;} 50% {opacity: 0.4;} 100% {opacity: 1;} }
+
+        .shloka-box { background: var(--surface); border-left: 5px solid var(--primary); padding: 20px; border-radius: 12px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: center; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .shloka-title { color: var(--primary); font-weight: bold; font-size: 1.1rem; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .shloka-text { font-size: 1.2rem; font-weight: 600; color: var(--text); font-style: italic; margin-bottom: 10px; line-height: 1.8; }
+        .shloka-translation { font-size: 0.95rem; color: var(--text-light); }
+
+        .admin-panel { background: var(--surface); border: 2px dashed var(--primary); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; display: none; }
+        .admin-section-title { font-weight: bold; color: var(--accent-blue); margin-top: 15px; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+        
+        .btn { background-color: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; }
+        .btn:hover { background-color: var(--primary-light); }
+        .btn-gold { background-color: var(--gold); color: #000 !important; }
+        .btn-gold:hover { background-color: #c5a028; }
+        .btn-outline { background-color: transparent; color: white; border: 2px solid white; padding: 6px 12px; font-size: 0.85rem; }
+        .btn-danger { background-color: var(--danger); color: white; padding: 4px 8px; font-size: 0.75rem; border-radius: 4px; margin-left: 10px; cursor: pointer; border: none; }
+        .btn-danger:hover { background-color: #c0392b; }
+
+        .year-nav { display: flex; justify-content: center; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+        .tab-btn { background-color: var(--surface); border: 2px solid var(--primary); color: var(--primary); padding: 10px 20px; border-radius: 30px; cursor: pointer; font-weight: 600; }
+        .tab-btn.active, .tab-btn:hover { background-color: var(--primary); color: white; }
+
+        .syllabus-master-btn { background-color: var(--accent-blue); color: white; border: none; padding: 10px 20px; border-radius: 30px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        .syllabus-master-btn:hover { opacity: 0.9; }
+
+        .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem; padding-bottom: 60px; }
+        .subject-card { background-color: var(--surface); border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); border-top: 6px solid var(--primary); padding: 1.5rem; border: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .subject-card:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.08); }
+        
+        .columns-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .column-box { background: var(--surface); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border); border-top: 4px solid var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+        .column-title { font-size: 1.1rem; font-weight: bold; color: var(--primary); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+        
+        .file-link-container { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .file-link { display: flex; align-items: center; justify-content: space-between; background-color: var(--background); padding: 10px 14px; border-radius: 8px; color: var(--text); font-size: 0.9rem; border: 1px solid var(--border); cursor: pointer; flex-grow: 1; }
+        .file-link:hover { background-color: var(--border); }
+        .badge { background-color: var(--border); color: var(--primary); padding: 4px 12px; border-radius: 12px; font-weight: bold; font-size: 0.8rem; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: var(--surface); padding: 2.5rem 2rem 2rem 2rem; border-radius: 12px; max-width: 440px; width: 90%; text-align: center; position: relative; animation: slideUp 0.3s ease; border: 1px solid var(--border); }
+        
+        @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .close-btn { position: absolute; top: 12px; right: 15px; font-size: 1.5rem; font-weight: bold; color: var(--text-light); cursor: pointer; background: none; border: none; }
+
+        .profile-pic-container { width: 100px; height: 100px; margin: 0 auto 15px auto; border-radius: 50%; border: 3px solid var(--primary); overflow: hidden; }
+        .profile-pic-container img { width: 100%; height: 100%; object-fit: cover; }
+        .upload-pic-btn { font-size: 0.8rem; color: var(--primary); cursor: pointer; display: block; margin-bottom: 15px; text-decoration: underline; }
+
+        .quiz-subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; margin-top: 20px; }
+        .quiz-sub-card { background: var(--surface); border: 1px solid var(--border); padding: 15px; text-align: center; border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--primary); }
+        .quiz-sub-card:hover { background: var(--primary); color: white; }
+
+        .quiz-container { max-width: 650px; margin: 1.5rem auto; background: var(--surface); padding: 2rem; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: none; border: 1px solid var(--border); }
+        
+        .quiz-timer { font-size: 1.1rem; font-weight: bold; color: var(--text); background: var(--background); padding: 8px 16px; border-radius: 20px; display: inline-block; margin-bottom: 15px; }
+        .option-btn { display: block; width: 100%; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--text); text-align: left; font-size: 1rem; cursor: pointer; }
+        .option-btn.correct { background-color: #2ecc71 !important; color: white !important; font-weight: bold; }
+        .option-btn.wrong { background-color: #e74c3c !important; color: white !important; font-weight: bold; }
+        .explanation-box { margin-top: 15px; padding: 12px; border-radius: 8px; display: none; font-weight: 500; }
+
+        .pdf-header, .quiz-header, .payment-header, .chat-header-panel { background: var(--primary); color: white; padding: 15px; display: flex; align-items: center; justify-content: space-between; }
+        .secure-view { width: 100%; height: calc(100vh - 60px); background: #525659; position: relative; }
+        .secure-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; z-index: 99; pointer-events: none; }
+
+        .instagram-btn { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: white !important; border: none; padding: 8px 14px; border-radius: 20px; font-weight: bold; text-decoration: none; font-size: 0.85rem; }
+        .instagram-btn svg { width: 16px; height: 16px; fill: white; }
+
+        .theme-toggle-btn { background: none; border: none; cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center; }
+        .theme-toggle-btn svg { width: 22px; height: 22px; fill: white; }
+
+        .ai-fab { position: fixed; bottom: 25px; right: 25px; width: 60px; height: 60px; background: radial-gradient(circle, #0b4f6c, var(--primary)); color: white; border-radius: 50%; display: none; justify-content: center; align-items: center; font-size: 1.8rem; cursor: pointer; box-shadow: 0 6px 20px rgba(11,79,108,0.4); z-index: 999; transition: transform 0.2s; }
+        .ai-fab:hover { transform: scale(1.1); }
+        .chat-container { display: none; position: fixed; bottom: 95px; right: 25px; width: 360px; height: 480px; background: var(--surface); border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.15); border: 1px solid var(--border); flex-direction: column; z-index: 999; overflow: hidden; animation: slideUp 0.3s ease; }
+        .chat-header { background: var(--accent-blue); color: white; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .chat-messages { flex-grow: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: var(--background); font-size: 0.9rem; }
+        .msg { padding: 10px 14px; border-radius: 12px; max-width: 80%; word-wrap: break-word; }
+        .msg.user { background: var(--accent-blue); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .msg.ai { background: var(--border); color: var(--text); align-self: flex-start; border-bottom-left-radius: 2px; white-space: pre-line; }
+        .chat-input-area { display: flex; padding: 10px; background: var(--surface); border-top: 1px solid var(--border); }
+        .chat-input-area input { flex-grow: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; background: var(--background); color: var(--text); }
+        .chat-input-area button { background: var(--accent-blue); color: white; border: none; padding: 0 15px; margin-left: 8px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        
+        .score-card-box { background: var(--border); padding: 20px; border-radius: 12px; margin-top: 15px; display: none; text-align: center; }
+        .leaderboard-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.95rem; }
+        .leaderboard-table th { background-color: var(--primary); color: white; padding: 10px; text-align: left; }
+        .leaderboard-table td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+        .leaderboard-table tr:nth-child(even) { background-color: var(--background); }
+
+        #referredBannerInfo { display: none; background: #e0f2fe; color: #0369a1; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 15px; font-weight: 500; }
+        .mini-admin-box { margin-top: 10px; background: var(--background); padding: 8px; border-radius: 6px; border: 1px dashed var(--primary); display: none; }
+        
+        /* Premium Bookmark Area Styling */
+        .bookmark-panel-title { font-weight: bold; color: var(--primary); margin-top: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+        .bookmark-container-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div id="loginPage">
+        <div class="login-card">
+            <div class="app-logo">
+                <img src="logo.png" alt="NEOR BAMS Logo" id="appLogoImg" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';">
+                <div id="logoFallback" class="logo-placeholder" style="display: none;">NEOR BAMS<br>LIBRARY</div>
+            </div>
+            <h2>NEOR BAMS LIBRARY</h2>
+            <p id="loginSubtitle">Sign in to your account</p>
+            
+            <div id="studentLoginZone">
+                <div id="referredBannerInfo">🔗 Referral Applied Successfully!</div>
+
+                <input type="email" id="studentEmail" class="input-box" placeholder="Email Address">
+                <input type="password" id="studentPassword" class="input-box" placeholder="Password (Min 6 chars)">
+                
+                <button class="btn" id="mainAuthBtn" style="width: 100%;" onclick="handleEmailAuth()">Sign In</button>
+                <div style="margin-top: 15px; font-size: 0.9rem;">
+                    <span id="toggleAuthModeText" style="color: var(--primary); cursor: pointer; font-weight: bold;" onclick="toggleAuthMode()">Don't have an account? Sign Up</span>
+                </div>
+                <span class="admin-login-link" style="font-size:0.8rem; cursor:pointer; text-decoration:underline; display:block; margin-top:10px;" onclick="toggleAdminMode(true)">⚙️ Admin Desk Login</span>
+            </div>
+
+            <div id="adminLoginZone" style="display: none;">
+                <input type="password" id="adminSecretInput" class="input-box" placeholder="Enter Admin Secret Code">
+                <button class="btn" style="width: 100%;" onclick="handleAdminLogin()">Verify Admin</button>
+                <span class="admin-login-link" style="font-size:0.8rem; cursor:pointer; text-decoration:underline; display:block; margin-top:10px;" onclick="toggleAdminMode(false)">← Back to Student Login</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="appDashboard">
+        <div id="statusBanner" class="status-banner"></div>
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1 style="font-size:1.3rem;">NEOR BAMS Library</h1>
+                    <p style="font-size:0.85rem; opacity:0.9;" id="welcomeUser"></p>
+                </div>
+                <input type="text" id="searchInput" class="search-bar" placeholder="Search subjects...">
+                <div class="header-actions">
+                    <a href="https://www.instagram.com/neorbamslibrary?igsh=MTFvNDlmcjh3cWRibw==" target="_blank" class="instagram-btn">
+                        <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+                        Insta
+                    </a>
+                    <button class="theme-toggle-btn" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode">
+                        <svg id="themeIcon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+                    </button>
+                    <button class="btn btn-gold" style="padding: 6px 10px; font-size: 0.8rem;" id="adminMsgCenterBtn" onclick="openAdminMessagesDesk()" style="display:none;">📥 Messages</button>
+                    <button class="btn btn-gold" style="padding: 6px 10px; font-size: 0.8rem;" id="userSupportBtn" onclick="openUserSupportDesk()">💬 Talk to Admin</button>
+                    <button class="btn btn-gold" style="padding: 6px 10px; font-size: 0.8rem;" onclick="openQuizSection()">📝 Quiz Test</button>
+                    <button class="btn btn-gold" style="padding: 6px 10px; font-size: 0.8rem;" onclick="openLeaderboardModal()">🏆 Leaderboard</button>
+                    <button class="btn btn-gold" style="padding: 6px 10px; font-size: 0.8rem;" onclick="openProfileModal()">👤 Profile</button>
+                    <button class="btn btn-gold" style="padding: 6px 10px; font-size: 0.8rem;" onclick="shareApp()">🔗 Share</button>
+                    <button class="btn btn-outline" style="padding: 4px 10px;" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="notification-panel" id="appNotificationPanel" style="display:none;">
+                <div class="notification-header"><span>📢 Announcements & Alerts</span></div>
+                <div class="notification-list" id="dashboardNotificationContainer"></div>
+            </div>
+
+            <div id="premiumBookmarkContainerArea" style="display:none;">
+                <div class="bookmark-panel-title">⭐ My Saved Bookmarks (Premium Only)</div>
+                <div class="bookmark-container-list" id="bookmarkListViewBox"></div>
+            </div>
+
+            <div class="shloka-box" id="dailyShlokaBox">
+                <div class="shloka-title">✨ आज का आयुर्वेदिक शेलोक (Daily Wisdom)</div>
+                <div class="shloka-text" id="shlokaText">Loading beautiful shloka...</div>
+                <div class="shloka-translation" id="shlokaTranslation">Loading meaning...</div>
+            </div>
+
+            <div class="admin-panel" id="adminControlDesk">
+                <h3 style="color:var(--primary); margin-bottom:0.5rem;">🛠️ Global Configuration Hub (Admin Mode: Rakesh)</h3>
+                
+                <div class="admin-section-title">🔒 Verify Direct Payments (UTR Node)</div>
+                <div style="background:var(--background); padding:10px; border-radius:8px; max-height:200px; overflow-y:auto;" id="adminPaymentVerificationBox">
+                    <p style="font-size:0.85rem; color:var(--text-light);">No pending verification records found.</p>
+                </div>
+
+                <div class="admin-section-title">1. Update Prof-Wise Master Syllabus Link</div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                    <select id="syllabusProfSelect" style="padding:10px; border-radius:6px; background:var(--background); color:var(--text); border:1px solid var(--border);">
+                        <option value="1">1st Professional Master Syllabus</option>
+                        <option value="2">2nd Professional Master Syllabus</option>
+                        <option value="3">3rd Professional Master Syllabus</option>
+                    </select>
+                    <input type="text" id="syllabusMasterLink" class="input-box" placeholder="Syllabus Drive Link" style="width:350px; margin-bottom:0;">
+                    <button class="btn btn-gold" onclick="handleMasterSyllabusUpload()">Update Master Syllabus</button>
+                </div>
+
+                <div class="admin-section-title">2. Instant Notification Hub (Broadcast to Users)</div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                    <input type="text" id="notifTitle" class="input-box" placeholder="Alert Header / Subject" style="width:250px; margin-bottom:0;">
+                    <input type="text" id="notifMsg" class="input-box" placeholder="Type notification message here..." style="width:450px; margin-bottom:0;">
+                    <button class="btn" style="background-color:var(--accent-blue);" onclick="handleSendNotification()">Send Live Notification</button>
+                </div>
+            </div>
+
+            <div class="year-nav">
+                <button class="tab-btn active" onclick="filterYear('all')">All Professionals</button>
+                <button class="tab-btn" onclick="filterYear('1')">1st Prof</button>
+                <button class="tab-btn" onclick="filterYear('2')">2nd Prof</button>
+                <button class="tab-btn" onclick="filterYear('3')">3rd Prof</button>
+                <button class="syllabus-master-btn" id="profSyllabusBtn" onclick="openMasterSyllabus()">
+                    📂 Download NCISM Syllabus
+                </button>
+            </div>
+
+            <div class="subjects-grid" id="subjectsGrid"></div>
+        </div>
+    </div>
+
+    <div id="directPaymentPage">
+        <div class="payment-header">
+            <h3>💳 Direct UPI Payment Gateway System</h3>
+            <button class="btn btn-gold" onclick="closePaymentPage()">← Back</button>
+        </div>
+        <div class="container" style="max-width:550px; background:var(--surface); padding:25px; border-radius:15px; border:1px solid var(--border); box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+            <div style="background:#e8f5e9; color:#2e7d32; padding:15px; border-radius:8px; font-weight:500; margin-bottom:20px; font-size:0.92rem;">
+                🚀 Step 1: Click 'Pay via UPI' below to pay ₹299 directly via PhonePe/GPay/Paytm.<br>
+                📌 Step 2: Copy the 12-Digit UTR/Transaction ID from your payment app receipts and paste it below to activate premium instantly.
+            </div>
+            <button class="btn" style="background:#2ecc71; width:100%; padding:15px; font-size:1.1rem; margin-bottom:25px;" onclick="launchDirectUPIIntent()">⚡ Pay Now via Any UPI App (₹299)</button>
+            
+            <label style="font-weight:bold; display:block; margin-bottom:8px;">Enter 12-Digit UTR / Transaction Reference Number</label>
+            <input type="number" id="utrNumberInputField" class="input-box" placeholder="e.g. 612345678901" maxlength="12">
+            <button class="btn btn-gold" style="width:100%; padding:12px;" onclick="submitUtrVerificationRecord()">Submit Verification Code</button>
+        </div>
+    </div>
+
+    <div id="userChatPage">
+        <div class="chat-header-panel">
+            <h3>💬 Support Window - Talk to Admin</h3>
+            <button class="btn btn-gold" onclick="closeUserSupportDesk()">← Library</button>
+        </div>
+        <div class="container" style="max-width:600px; display:flex; flex-direction:column; height:70vh; background:var(--surface); border-radius:12px; border:1px solid var(--border); overflow:hidden;">
+            <div style="flex-grow:1; padding:15px; overflow-y:auto; background:var(--background);" id="userSupportMessagesBox"></div>
+            <div style="display:flex; padding:10px; background:var(--surface); border-top:1px solid var(--border);" id="userChatInputZone">
+                <input type="text" id="userSupportTextInput" class="input-box" placeholder="Type message..." style="margin-bottom:0; flex-grow:1;">
+                <button class="btn" style="margin-left:10px; padding:0 20px;" id="userChatSendBtn" onclick="sendSupportMessageFromUser()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminMessagesPage">
+        <div class="chat-header-panel" style="background:var(--accent-blue);">
+            <h3>📥 Admin Messages Control Center</h3>
+            <button class="btn btn-gold" onclick="closeAdminMessagesDesk()">← Dashboard</button>
+        </div>
+        <div class="container" style="max-width:800px;">
+            <input type="text" id="adminUserSearchQuery" class="input-box" placeholder="🔍 Search messages by user Gmail ID..." oninput="renderAdminMessagesList()">
+            <div style="display:flex; flex-direction:column; gap:12px;" id="adminLiveInboxContainer"></div>
+        </div>
+    </div>
+
+    <div id="welcomePremiumModal" class="modal">
+        <div class="modal-content" style="max-width: 480px; padding: 3rem 2rem 2.5rem 2rem;">
+            <button class="close-btn" onclick="closeWelcomeModal()">✕</button>
+            <div style="font-size: 3.5rem; margin-bottom: 10px;">🎉</div>
+            <h2 style="color: var(--primary); margin-bottom: 5px;">WELCOME TO NEOR BAMS LIBRARY</h2>
+            <p style="font-size: 0.95rem; color: var(--text-light); margin-bottom: 1.5rem;">Aapka swagat hai BAMS ki sabse behtareen digital library me!</p>
+            
+            <div style="background: linear-gradient(135deg, #fff9db 0%, #fff3bf 100%); border: 1px solid var(--gold); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                <h4 style="color: #856404; font-size: 1.1rem; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    ⚡ Switch to Premium to Unlock 🔑 All PDFs
+                </h4>
+                <p style="font-size: 0.88rem; color: #664d03; margin-bottom: 12px; font-weight: 500;">
+                    Get one-time lifetime access to all locked BAMS subject files, reference notes, and university PYQs.
+                </p>
+                <div style="font-size: 1.8rem; font-weight: bold; color: var(--primary); margin-bottom: 12px;">₹299 Only</div>
+                <button class="btn btn-gold" style="width: 100%; font-size: 1.05rem; padding: 10px;" onclick="triggerPaymentGateway()">💳 Pay ₹299 & Unlock Instantly</button>
+            </div>
+            
+            <button class="btn" style="width: 100%; background: none; color: var(--text-light); border: 1px solid var(--border);" onclick="closeWelcomeModal()">Continue as Free User</button>
+        </div>
+    </div>
+
+    <div id="subjectDetailPage" class="container">
+        <button class="btn" style="margin-bottom: 20px; background-color: var(--accent-blue);" onclick="backToDashboard()">← Back to Library</button>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 id="innerPageSubjectTitle" style="color:var(--primary);">Subject Title</h2>
+            <span class="badge" id="innerPageSubjectProf">Prof</span>
+        </div>
+        <p id="innerPageSubjectLatin" style="font-style:italic; color:var(--text-light); margin-bottom:20px;">Latin Title</p>
+
+        <div class="columns-grid">
+            <div class="column-box">
+                <div class="column-title">📂 1. PYQ PAPERS</div>
+                <div id="box-pyq" class="files-stack"></div>
+                <div class="mini-admin-box class-admin-only">
+                    <input type="text" id="addName-pyq" class="input-box" placeholder="Paper Title" style="font-size:0.85rem; padding:6px; margin-bottom:5px;">
+                    <input type="text" id="addLink-pyq" class="input-box" placeholder="Secure Link" style="font-size:0.85rem; padding:6px; margin-bottom:5px;">
+                    <button class="btn" style="width:100%; padding:6px; font-size:0.85rem;" onclick="handleCustomColumnUpload('pyq')">Publish PYQ</button>
+                </div>
+            </div>
+
+            <div class="column-box">
+                <div class="column-title">📝 2. Notes</div>
+                <div id="box-notes" class="files-stack"></div>
+                <div class="mini-admin-box class-admin-only">
+                    <input type="text" id="addName-notes" class="input-box" placeholder="Notes Title" style="font-size:0.85rem; padding:6px; margin-bottom:5px;">
+                    <input type="text" id="addLink-notes" class="input-box" placeholder="Secure Link" style="font-size:0.85rem; padding:6px; margin-bottom:5px;">
+                    <button class="btn" style="width:100%; padding:6px; font-size:0.85rem;" onclick="handleCustomColumnUpload('notes')">Publish Notes</button>
+                </div>
+            </div>
+
+            <div class="column-box">
+                <div class="column-title">📋 3. Syllabus</div>
+                <div id="box-syllabus" class="files-stack"></div>
+                <div class="mini-admin-box class-admin-only">
+                    <input type="text" id="addName-syllabus" class="input-box" placeholder="Syllabus Title" style="font-size:0.85rem; padding:6px; margin-bottom:5px;">
+                    <input type="text" id="addLink-syllabus" class="input-box" placeholder="Secure Link" style="font-size:0.85rem; padding:6px; margin-bottom:5px;">
+                    <button class="btn" style="width:100%; padding:6px; font-size:0.85rem;" onclick="handleCustomColumnUpload('syllabus')">Publish Syllabus</button>
+                </div>
+            </div>
+
+            <div class="column-box">
+                <div class="column-title">⚡ 4. Flashcards</div>
+                <div id="box-flashcards" class="files-stack"></div>
+                <div class="mini-admin-box class-admin-only">
+                    <input type="text" id="addName-flashcards" class="input-box" placeholder="Card Title" style="font-size:0.85rem; padding:6px; margin-bottom:5px;">
+                    <input type="text" id="addLink-flashcards" class="input-box" placeholder="Secure Link" style="font-size:0.85rem; padding:6px; margin-bottom:5px;">
+                    <button class="btn" style="width:100%; padding:6px; font-size:0.85rem;" onclick="handleCustomColumnUpload('flashcards')">Publish Card</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="leaderboardModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <button class="close-btn" onclick="closeLeaderboardModal()">✕</button>
+            <h3 style="color:var(--primary); margin-bottom:1rem;">🏆 Top 10 BAMS Scholars</h3>
+            <p style="font-size:0.85rem; color:var(--text-light); margin-bottom:10px;">Quizzes me sabse zyada score karne wale top honhaar chatra.</p>
+            <div id="leaderboardLoading" style="font-weight:bold; margin:20px 0;">Fetching records... ⏳</div>
+            <table class="leaderboard-table" id="leaderboardTable" style="display:none;">
+                <thead>
+                    <tr><th>Rank</th><th>Student Name</th><th>High Score</th></tr>
+                </thead>
+                <tbody id="leaderboardRows"></tbody>
+            </table>
+            <button class="btn" style="width:100%; margin-top:20px;" onclick="closeLeaderboardModal()">Close</button>
+        </div>
+    </div>
+
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeProfileModal()">✕</button>
+            <h3 style="color:var(--primary); margin-bottom:1.5rem;">👤 Student Profile Information</h3>
+            <div class="profile-pic-container">
+                <img id="profileDisplayPic" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Profile Picture">
+            </div>
+            <label for="profilePicInput" class="upload-pic-btn">Change Profile Photo</label>
+            <input type="file" id="profilePicInput" accept="image/*" style="display:none;" onchange="uploadProfilePhoto()">
+
+            <div style="text-align:left; background:var(--background); padding:15px; border-radius:8px; font-size:0.9rem;">
+                <p style="margin-bottom:8px;"><strong>Name:</strong> <span id="profName">-</span></p>
+                <p style="margin-bottom:8px;"><strong>Email ID:</strong> <span id="profEmail">-</span></p>
+                <p style="margin-bottom:8px;"><strong>Status:</strong> <span id="profStatus">-</span></p>
+                
+                <div style="margin-top:12px; padding-top:12px; border-top:1px dashed #cbd5e1;">
+                    <p style="color:var(--accent-blue); font-weight:bold; margin-bottom:4px;">🎁 Share & Earn Program</p>
+                    <p style="font-size:0.8rem; color:var(--text-light); margin-bottom:6px;">Invite 10 friends to unlock lifetime Premium for FREE!</p>
+                    <p style="margin-bottom:4px;"><strong>Your Invites:</strong> <span id="referralCount" style="color:var(--primary); font-weight:bold;">0 / 10</span></p>
+                    <button class="btn btn-gold" style="width:100%; padding:6px; font-size:0.8rem;" onclick="copyReferralLink()">Copy My Invite Link 🔗</button>
+                </div>
+            </div>
+            <button class="btn" style="width:100%; margin-top:15px;" onclick="closeProfileModal()">Close</button>
+        </div>
+    </div>
+
+    <div id="quizPage">
+        <div class="quiz-header">
+            <h3>📝 BAMS Subjectwise Quiz Matrix</h3>
+            <button class="btn btn-gold" style="padding:6px 16px;" onclick="closeQuizSection()">← Exit Test</button>
+        </div>
+        <div class="container" style="max-width:800px;">
+            <div class="year-nav" id="quizProfNav">
+                <button class="tab-btn active" id="qp1" onclick="selectQuizProf('1')">1st Prof</button>
+                <button class="tab-btn" id="qp2" onclick="selectQuizProf('2')">2nd Prof</button>
+                <button class="tab-btn" id="qp3" onclick="selectQuizProf('3')">3rd Prof</button>
+            </div>
+            
+            <div id="quizSubjectSelection">
+                <h4 style="text-align:center; color:var(--text-light);">Select a Subject to start Quiz:</h4>
+                <div class="quiz-subject-grid" id="quizSubjectGrid"></div>
+            </div>
+
+            <div class="quiz-container" id="actualQuizBox">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <button class="btn" style="padding:4px 10px; font-size:0.8rem; background:#7f8c8d;" onclick="backToQuizSubjects()">← Change Subject</button>
+                    <div id="quizQuestionCounter" style="font-weight:bold; font-size:0.95rem;">Question: 1/100</div>
+                    <div class="quiz-timer" id="quizTimerDisplay">⏱️ Time Left: 30s</div>
+                </div>
+                
+                <div id="liveQuizPlayZone">
+                    <h3 id="quizQuestion" style="margin-bottom:1.5rem; color:var(--primary);">Question loading...</h3>
+                    <div id="quizOptions"></div>
+                    <div id="quizExplanation" class="explanation-box"></div>
+                    <button class="btn btn-gold" id="nextQuizBtn" style="width:100%; margin-top:20px; display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+                </div>
+
+                <div id="quizScoreCardBox" class="score-card-box">
+                    <h2 style="color:var(--primary); margin-bottom:8px;">🎉 Test Completed!</h2>
+                    <p style="font-size:1.2rem; margin-bottom:15px;">Your Final Score: <span id="finalScoreText" style="font-weight:bold; color:var(--accent-blue);">0/0</span></p>
+                    <p style="font-size:0.9rem; color:var(--text-light); margin-bottom:15px;">Share your rank with your batchmates and challenge them!</p>
+                    <button class="btn" style="background-color:#25d366; width:100%; font-size:1rem;" onclick="shareScoreOnWhatsApp()">🟢 Share Score on WhatsApp</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pdfViewerPage">
+        <div class="pdf-header">
+            <h3 id="pdfViewerTitle" style="font-size:1.1rem; text-overflow:ellipsis; white-space:nowrap; max-width:60%;">Secure Document Viewer</h3>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button class="btn" style="background:#0b4f6c; padding:6px 12px; font-size:0.85rem;" id="globalPdfBookmarkActionBtn">🔖 Bookmark For Later</button>
+                <button class="btn btn-gold" style="padding:6px 16px;" onclick="closePdfViewer()">← Secure Exit</button>
+            </div>
+        </div>
+        <div class="secure-view">
+            <div class="secure-overlay"></div>
+            <iframe id="pdfFrame" src="" style="width:100%; height:100%; border:none;" contenteditable="false"></iframe>
+        </div>
+    </div>
+
+    <div id="paywallModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closePaywall()">✕</button>
+            <h3 style="color:var(--primary); margin-bottom:0.5rem;">⚡ Upgrade to PREMIUM NEOR</h3>
+            <p style="font-size:0.95rem; color:#ef4444; font-weight:bold; margin-bottom:1rem;">⚠️ Switch to Premium for Full Access.</p>
+            <p style="font-size:0.9rem; color:var(--text-light); margin-bottom:1.5rem;">Get permanent, lifetime access to all locked BAMS subject files, reference notes, and university PYQs.</p>
+            <div style="font-size:2rem; font-weight:bold; color:var(--primary); margin-bottom:1.5rem;">₹299 Only</div>
+            
+            <button class="btn btn-gold" style="width:100%; margin-bottom:10px; font-size:1.1rem;" onclick="triggerPaymentGateway()">💳 Pay ₹299 & Unlock Instantly</button>
+            <button class="btn" style="width:100%; background:none; color:var(--text-light); border:1px solid var(--border);" onclick="closePaywall()">Continue as Free User</button>
+        </div>
+    </div>
+
+    <div id="aiFabBtn" class="ai-fab" onclick="toggleChatWindow()">💬</div>
+    <div id="aiChatBox" class="chat-container">
+        <div class="chat-header">
+            <span>🤖 NEOR AI Doubt Solver</span>
+            <button style="background:none; border:none; color:white; cursor:pointer; font-size:1.2rem;" onclick="toggleChatWindow()">✕</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="msg ai">नमस्ते! मैं आपका BAMS AI असिस्टेंट हूँ। अपनी पढ़ाई या किसी भी विषय से जुड़ा कोई भी डाउट यहाँ पूछें। ✨</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Ask your medical doubt here..." onkeypress="if(event.key === 'Enter') sendDoubtToGemini()">
+            <button onclick="sendDoubtToGemini()">Send</button>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+          "imports": {
+            "@google/generative-ai": "https://esm.run/@google/generative-ai"
+          }
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, push, set, onValue, remove, runTransaction, query, orderByChild, limitToLast, get, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { GoogleGenerativeAI } from "@google/generative-ai";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAwL0N6zXhFtjC_muw330vU21KU-O2Pe6E",
+            authDomain: "neor-bams-notes.firebaseapp.com",
+            databaseURL: "https://neor-bams-notes-default-rtdb.firebaseio.com",
+            projectId: "neor-bams-notes",
+            storageBucket: "neor-bams-notes.firebasestorage.app",
+            messagingSenderId: "353412047403",
+            appId: "1:353412047403:web:794135355151a65c1e406e"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const auth = getAuth(app);
+
+        const GEMINI_API_KEY = "AIzaSyCY-NS8NpjXj0M53DL4um7EggibGn_iZDc"; 
+        const aiInit = new GoogleGenerativeAI(GEMINI_API_KEY);
+        const aiModel = aiInit.getGenerativeModel({
+            model: "gemini-2.5-flash",
+            systemInstruction: "You are an expert BAMS professor. Reply strictly in clear Hindi/Hinglish depending on user input."
+        });
+
+        const ADMIN_PASSWORD = "RAKESH90";
+        const targetAdminEmail = "drrakeshverma2025@gmail.com";
+
+        let currentRole = "student";
+        let currentUserName = "";
+        let isPremiumUser = false; 
+        let currentYearFilter = 'all';
+        let serverUploads = {};
+        let masterSyllabusLinks = {};
+        let isSignUpMode = false;
+        let userReferralsCount = 0;
+        let myCleanUidKey = "";
+        let autoReferralCodeFromUrl = "none";
+        let localSeenNotifications = JSON.parse(localStorage.getItem('seen_notifs') || '[]');
+        let currentSelectedSubjectId = ""; 
+
+        // Current Active Active PDF Object Tracker Data for Bookmark Sync
+        let activeOpenedPdfDataHolder = null;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if(urlParams.has('ref')) {
+            autoReferralCodeFromUrl = urlParams.get('ref');
+            document.getElementById('referredBannerInfo').style.display = 'block';
+        }
+
+        const shlokasBank = [
+            { s: "स्वस्थस्य स्वास्थ्यरक्षणं आतुरस्य विकारप्रशमनं च।", e: "अर्थ: स्वस्थ व्यक्ति के स्वास्थ्य की रक्षा करना और रोगी के विकार को शांत करना ही आयुर्वेद का मुख्य प्रयोजन है।" },
+            { s: "वायुः पित्तं कफश्चोक्तो दोषः समासतं।", e: "अर्थ: वात, पित्त और कफ—ये तीन शरीर के संक्षेप में बताए गए मुख्य दोष हैं।" },
+            { s: "धर्मार्थकाममोक्षाणामारोग्यं मूलमुत्तमम्।", e: "अर्थ: पुरुषार्थ चतुष्टय की प्राप्ति का सर्वोत्तम साधन उत्तम स्वास्थ्य है।" }
+        ];
+
+        const quizBank = {
+            "padartha": [
+                { q: "आयुर्वेद के अनुसार मूलभूत सिद्धांत त्रिदोष में कौन सा शामिल नहीं है?", o: ["वात", "पित्त", "कफ", "रक्त"], a: 3, e: "वात, पित्त, कफ दोष हैं, रक्त धातु है।" },
+                { q: "सत्कार्यवाद सिद्धांत किस दर्शन का मुख्य सिद्धांत है?", o: ["न्याय दर्शन", "सांख्य दर्शन", "वैशेषिक", "मीमांसा"], a: 1, e: "सांख्य दर्शन सत्कार्यवाद को मानता है।" },
+                { q: "पदार्थ विज्ञान के अनुसार द्रव्यों की कुल संख्या कितनी मानी गई है?", o: ["5", "9", "6", "7"], a: 1, e: "आकाश, वायु, अग्नि, जल, पृथ्वी, आत्म, मन, काल, दिशा कुल 9 कारण द्रव्य हैं।" }
+            ],
+            "kriya": [
+                { q: "दोषों का मुख्य कार्य शरीर को क्या करना है?", o: ["दूषित करना", "धारण करना", "पोषण करना", "बल देना"], a: 0, e: "दोष प्रकुपित होने पर शरीर को दूषित करते हैं।" },
+                { q: "ओज का मुख्य स्थान शरीर में कहाँ माना गया है?", o: ["यकृत", "हदय", "मस्तिष्क", "फुफ्फुस"], a: 1, e: "हृदय को ओज का प्रधान स्थान माना गया है।" }
+            ],
+            "rachana": [
+                { q: "आयुर्वेद के अनुसार मानव शरीर में कुल अस्थियों की संख्या कितनी है?", o: ["206", "360", "300", "270"], a: 1, e: "महर्षि चरक के अनुसार शरीर में 360 अस्थियां होती हैं।" }
+            ]
+        };
+
+        function getExtendedQuizList(subjectId) {
+            let pool = quizBank[subjectId] || [];
+            if (pool.length === 0) {
+                for(let i=1; i<=100; i++) {
+                    pool.push({
+                        q: `${subjectId.toUpperCase()} Syllabus Question Model - ${i}: Identify core diagnostic principle parameters.`,
+                        o: ["Option A (Samprapti)", "Option B (Purvaroopa)", "Option C (Lakshana)", "Option D (Anupashaya)"],
+                        a: Math.floor(Math.random() * 4),
+                        e: `This is a targeted system sample row for question model ${i} based on official NCISM regulatory metrics.`
+                    });
+                }
+            }
+            return pool;
+        }
+
+        let currentActiveQuizList = [];
+        let currentQuizIndex = 0;
+        let quizCorrectAnswersCount = 0;
+        let selectedQuizSubjectTitle = "";
+        let selectedQuizProfNum = "1";
+        let quizTimerInterval = null;
+        let quizTimeLeft = 30;
+
+        window.toggleDarkMode = function() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const targetTheme = (currentTheme === 'dark') ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', targetTheme);
+            localStorage.setItem('neor_theme', targetTheme);
+            
+            const icon = document.getElementById('themeIcon');
+            if(targetTheme === 'dark') {
+                icon.innerHTML = `<path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.38.39-1.02 0-1.41zM5.99 18.01l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.38-.39.38-1.03 0-1.41z"/>`;
+            } else {
+                icon.innerHTML = `<path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>`;
+            }
+        }
+        
+        if(localStorage.getItem('neor_theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            setTimeout(() => { toggleDarkMode(); toggleDarkMode(); }, 50);
+        }
+
+        // Realtime Data Sync Listeners Engine
+        onValue(ref(database, 'library_uploads'), (snapshot) => {
+            serverUploads = snapshot.val() || {};
+            renderLibrary(document.getElementById('searchInput').value);
+            if(currentSelectedSubjectId !== "") {
+                renderFourColumnsView(currentSelectedSubjectId);
+            }
+        });
+
+        onValue(ref(database, 'master_syllabus'), (snapshot) => {
+            masterSyllabusLinks = snapshot.val() || {};
+        });
+
+        onValue(ref(database, 'notifications'), (snapshot) => {
+            const data = snapshot.val() || {};
+            const panel = document.getElementById('appNotificationPanel');
+            const container = document.getElementById('dashboardNotificationContainer');
+            container.innerHTML = "";
+
+            const keys = Object.keys(data);
+            if(keys.length === 0) {
+                panel.style.display = 'none';
+                return;
+            }
+
+            panel.style.display = 'block';
+            keys.reverse().forEach(key => {
+                const item = data[key];
+                const isNew = !localSeenNotifications.includes(key);
+                
+                const notifDiv = document.createElement('div');
+                notifDiv.className = 'notification-item';
+                
+                const adminDeleteBtn = (currentRole === 'admin' || currentUserName === targetAdminEmail) ? `<button class="btn-danger" onclick="deleteNotification('${key}')">Delete ✕</button>` : '';
+                
+                notifDiv.innerHTML = `
+                    <div style="flex-grow:1;" onclick="markNotificationRead('${key}')">
+                        <p style="margin:0; font-weight:bold; font-size:0.95rem;">
+                            ${isNew ? '<span class="new-badge">NEW</span>' : ''}${item.title}
+                        </p>
+                        <p style="margin:2px 0 0 0; font-size:0.85rem; color:var(--text-light);">${item.message}</p>
+                    </div>
+                    <div>${adminDeleteBtn}</div>
+                `;
+                container.appendChild(notifDiv);
+            });
+        });
+
+        window.markNotificationRead = function(key) {
+            if(!localSeenNotifications.includes(key)) {
+                localSeenNotifications.push(key);
+                localStorage.setItem('seen_notifs', JSON.stringify(localSeenNotifications));
+                renderLibrary(document.getElementById('searchInput').value);
+            }
+        }
+
+        window.handleSendNotification = function() {
+            const title = document.getElementById('notifTitle').value.trim();
+            const msg = document.getElementById('notifMsg').value.trim();
+            if(!title || !msg) return alert("Please fill Title & Message.");
+
+            push(ref(database, 'notifications'), {
+                title: title,
+                message: msg,
+                timestamp: Date.now()
+            }).then(() => {
+                alert("Notification pushed!");
+                document.getElementById('notifTitle').value = "";
+                document.getElementById('notifMsg').value = "";
+            });
+        }
+
+        window.deleteNotification = function(key) {
+            if(confirm("Delete this notification blast?")) {
+                remove(ref(database, 'notifications/' + key));
+            }
+        }
+
+        window.handleMasterSyllabusUpload = function() {
+            const prof = document.getElementById('syllabusProfSelect').value;
+            const link = document.getElementById('syllabusMasterLink').value.trim();
+            if(!link) return alert("Paste valid URL link.");
+
+            set(ref(database, 'master_syllabus/' + prof), link).then(() => {
+                alert(`Master Syllabus for Prof ${prof} updated!`);
+                document.getElementById('syllabusMasterLink').value = "";
+            });
+        }
+
+        window.openMasterSyllabus = function() {
+            const targetProf = currentYearFilter === 'all' ? '1' : currentYearFilter;
+            const link = masterSyllabusLinks[targetProf];
+            if(!link) {
+                alert(`NCISM Master Syllabus Link for Prof ${targetProf} will be uploaded shortly.`);
+                return;
+            }
+            window.handlePdfAccess(`NCISM Master Syllabus Year: ${targetProf}`, link, false);
+        }
+
+        window.handleEmailAuth = function() {
+            const email = document.getElementById('studentEmail').value.trim();
+            const password = document.getElementById('studentPassword').value.trim();
+            const authBtn = document.getElementById('mainAuthBtn');
+            
+            if (!email || !password) return alert("Fill all fields.");
+            authBtn.disabled = true;
+            authBtn.innerText = "Processing...⏳";
+
+            if (isSignUpMode) {
+                createUserWithEmailAndPassword(auth, email, password)
+                    .then((user) => {
+                        alert("Account Created!");
+                        const cleanUid = user.user.email.replace(/[.#$\[\]]/g, "_");
+                        
+                        set(ref(database, 'users/' + cleanUid), {
+                            email: user.user.email,
+                            premium: false,
+                            invitedBy: autoReferralCodeFromUrl
+                        }).then(() => {
+                            if(autoReferralCodeFromUrl && autoReferralCodeFromUrl !== "none") {
+                                runTransaction(ref(database, `users/${autoReferralCodeFromUrl}/referralCount`), (currentCount) => {
+                                    return (currentCount || 0) + 1;
+                                });
+                            }
+                            activateUserSession(user.user.email, user.user.email === targetAdminEmail ? "admin" : "student");
+                        });
+                    })
+                    .catch((err) => { alert(err.message); authBtn.disabled = false; });
+            } else {
+                signInWithEmailAndPassword(auth, email, password)
+                    .then((user) => { 
+                        activateUserSession(user.user.email, user.user.email === targetAdminEmail ? "admin" : "student"); 
+                    })
+                    .catch((err) => { alert("Login Failed!"); authBtn.disabled = false; });
+            }
+        }
+
+        window.toggleAuthMode = function() {
+            isSignUpMode = !isSignUpMode;
+            document.getElementById('loginSubtitle').innerText = isSignUpMode ? "Create a new student account" : "Sign in to your account";
+            document.getElementById('mainAuthBtn').innerText = isSignUpMode ? "Sign Up" : "Sign In";
+            document.getElementById('toggleAuthModeText').innerText = isSignUpMode ? "Already have an account? Sign In" : "Don't have an account? Sign Up";
+        }
+
+        window.toggleAdminMode = function(s) {
+            document.getElementById('studentLoginZone').style.display = s ? 'none' : 'block';
+            document.getElementById('adminLoginZone').style.display = s ? 'block' : 'none';
+        }
+
+        window.handleAdminLogin = function() {
+            if(document.getElementById('adminSecretInput').value.trim() === ADMIN_PASSWORD) {
+                activateUserSession("drrakeshverma2025@gmail.com", "admin");
+            } else { alert("Wrong Code."); }
+        }
+
+        function displayDailyShloka() {
+            const index = new Date().getDate() % shlokasBank.length;
+            const chosenShloka = shlokasBank[index];
+            document.getElementById('shlokaText').innerText = chosenShloka.s;
+            document.getElementById('shlokaTranslation').innerText = chosenShloka.e;
+        }
+
+        window.closeWelcomeModal = function() {
+            document.getElementById('welcomePremiumModal').style.display = 'none';
+        }
+
+        // Master User Session Start Hub
+        function activateUserSession(email, role) {
+            currentUserName = email;
+            currentRole = role;
+            myCleanUidKey = email.replace(/[.#$\[\]]/g, "_");
+
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('appDashboard').style.display = 'block';
+            document.getElementById('welcomeUser').innerText = `User: ${currentUserName}`;
+            document.getElementById('aiFabBtn').style.display = 'flex';
+
+            document.getElementById('welcomePremiumModal').style.display = 'flex';
+
+            displayDailyShloka();
+
+            if(role === "admin" || email === targetAdminEmail) {
+                document.getElementById('adminControlDesk').style.display = 'block';
+                document.getElementById('adminMsgCenterBtn').style.display = 'inline-block';
+                document.getElementById('userSupportBtn').style.display = 'none';
+                isPremiumUser = true;
+                updateUIForStatus();
+                renderLibrary();
+                adjustAdminControlsVisibility("block");
+                listenDirectPaymentVerificationsData();
+            } else {
+                document.getElementById('adminControlDesk').style.display = 'none';
+                document.getElementById('adminMsgCenterBtn').style.display = 'none';
+                document.getElementById('userSupportBtn').style.display = 'inline-block';
+                adjustAdminControlsVisibility("none");
+                
+                onValue(ref(database, 'users/' + myCleanUidKey), (snapshot) => {
+                    const data = snapshot.val() || {};
+                    userReferralsCount = data.referralCount || 0;
+                    document.getElementById('referralCount').innerText = `${userReferralsCount} / 10`;
+                    
+                    if(userReferralsCount >= 10 && !data.premium) {
+                        set(ref(database, `users/${myCleanUidKey}/premium`), true);
+                    }
+
+                    isPremiumUser = data.premium || false;
+                    updateUIForStatus();
+                    renderLibrary();
+                    
+                    if(isPremiumUser) {
+                        syncAndRenderPremiumBookmarksList();
+                    }
+                });
+            }
+        }
+
+        function adjustAdminControlsVisibility(status) {
+            setTimeout(() => {
+                document.querySelectorAll(".mini-admin-box").forEach(el => el.style.display = status);
+            }, 300);
+        }
+
+        window.toggleChatWindow = function() {
+            const chatBox = document.getElementById('aiChatBox');
+            chatBox.style.display = (chatBox.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        window.sendDoubtToGemini = async function() {
+            const inputField = document.getElementById('chatInput');
+            const userPrompt = inputField.value.trim();
+            if(!userPrompt) return;
+
+            appendChatMessage(userPrompt, 'user');
+            inputField.value = "";
+            const loadingId = appendChatMessage("Thinking... 🧠⏳", 'ai');
+
+            try {
+                const result = await aiModel.generateContent(userPrompt);
+                updateAiChatMessage(loadingId, result.response.text());
+            } catch (error) {
+                updateAiChatMessage(loadingId, "⚠️ Error: " + error.message);
+            }
+        }
+
+        function appendChatMessage(text, sender) {
+            const msgBox = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            const msgId = 'msg_' + Date.now();
+            msgDiv.className = `msg ${sender}`;
+            msgDiv.id = msgId;
+            msgDiv.innerText = text;
+            msgBox.appendChild(msgDiv);
+            msgBox.scrollTop = msgBox.scrollHeight;
+            return msgId;
+        }
+
+        function updateAiChatMessage(id, newText) {
+            const targetDiv = document.getElementById(id);
+            if(targetDiv) {
+                targetDiv.innerText = newText;
+                document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+            }
+        }
+
+        window.openProfileModal = function() {
+            document.getElementById('profEmail').innerText = currentUserName;
+            document.getElementById('profName').innerText = currentUserName.split('@')[0].toUpperCase();
+            document.getElementById('profStatus').innerHTML = isPremiumUser ? "<span style='color:var(--success); font-weight:bold;'>✨ PREMIUM</span>" : "FREE TIER";
+            document.getElementById('profileModal').style.display = 'flex';
+        }
+        window.closeProfileModal = function() { document.getElementById('profileModal').style.display = 'none'; }
+        
+        window.openLeaderboardModal = function() {
+            document.getElementById('leaderboardModal').style.display = 'flex';
+            document.getElementById('leaderboardLoading').style.display = 'block';
+            document.getElementById('leaderboardTable').style.display = 'none';
+            
+            const leaderboardRef = query(ref(database, 'quiz_leaderboard'), orderByChild('score'), limitToLast(10));
+            get(leaderboardRef).then((snapshot) => {
+                const rowsContainer = document.getElementById('leaderboardRows');
+                rowsContainer.innerHTML = "";
+                
+                if(snapshot.exists()) {
+                    let dataList = [];
+                    snapshot.forEach((childSnapshot) => { dataList.push(childSnapshot.val()); });
+                    dataList.reverse();
+                    dataList.forEach((student, index) => {
+                        const tr = document.createElement('tr');
+                        let medal = index === 0 ? "🥇 " : index === 1 ? "🥈 " : index === 2 ? "🥉 " : "";
+                        tr.innerHTML = `<td>${medal}${index + 1}</td><td><strong>${student.name}</strong></td><td style="color:var(--primary); font-weight:bold;">${student.score} Pts</td>`;
+                        rowsContainer.appendChild(tr);
+                    });
+                    document.getElementById('leaderboardLoading').style.display = 'none';
+                    document.getElementById('leaderboardTable').style.display = 'table';
+                } else {
+                    document.getElementById('leaderboardLoading').innerText = "No score records found yet.";
+                }
+            });
+        }
+        window.closeLeaderboardModal = function() { document.getElementById('leaderboardModal').style.display = 'none'; }
+
+        window.copyReferralLink = function() {
+            const baseUrl = window.location.href.split('?')[0];
+            navigator.clipboard.writeText(`${baseUrl}?ref=${myCleanUidKey}`);
+            alert("🚀 Link copied!");
+        }
+
+        window.openQuizSection = function() {
+            document.getElementById('appDashboard').style.display = 'none';
+            document.getElementById('subjectDetailPage').style.display = 'none';
+            document.getElementById('quizPage').style.display = 'block';
+            selectQuizProf('1');
+        }
+        window.closeQuizSection = function() {
+            clearInterval(quizTimerInterval);
+            document.getElementById('quizPage').style.display = 'none';
+            document.getElementById('appDashboard').style.display = 'block';
+        }
+
+        window.selectQuizProf = function(profNum) {
+            selectedQuizProfNum = profNum;
+            document.querySelectorAll('#quizProfNav .tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('qp' + profNum).classList.add('active');
+            backToQuizSubjects();
+            
+            const grid = document.getElementById('quizSubjectGrid');
+            grid.innerHTML = "";
+            
+            defaultSubjects.filter(s => s.year === profNum).forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'quiz-sub-card';
+                card.innerText = s.title.split(' ')[0];
+                card.onclick = () => startActualSubjectQuiz(s.id, s.title);
+                grid.appendChild(card);
+            });
+        }
+
+        function startActualSubjectQuiz(subjectId, subjectTitle) {
+            currentActiveQuizList = getExtendedQuizList(subjectId);
+            selectedQuizSubjectTitle = subjectTitle;
+            document.getElementById('quizSubjectSelection').style.display = "none";
+            document.getElementById('actualQuizBox').style.display = "block";
+            document.getElementById('liveQuizPlayZone').style.display = "block";
+            document.getElementById('quizScoreCardBox').style.display = "none";
+            currentQuizIndex = 0;
+            quizCorrectAnswersCount = 0;
+            showQuestion();
+        }
+
+        window.backToQuizSubjects = function() {
+            clearInterval(quizTimerInterval);
+            document.getElementById('quizSubjectSelection').style.display = "block";
+            document.getElementById('actualQuizBox').style.display = "none";
+        }
+
+        function startQuestionTimer() {
+            clearInterval(quizTimerInterval);
+            quizTimeLeft = 30;
+            const timerDisplay = document.getElementById('quizTimerDisplay');
+            timerDisplay.style.color = 'var(--text)';
+            timerDisplay.innerText = `⏱️ Time Left: ${quizTimeLeft}s`;
+            
+            quizTimerInterval = setInterval(() => {
+                quizTimeLeft--;
+                timerDisplay.innerText = `⏱️ Time Left: ${quizTimeLeft}s`;
+                if (quizTimeLeft <= 10) timerDisplay.style.color = 'var(--danger)';
+                if (quizTimeLeft <= 0) {
+                    clearInterval(quizTimerInterval);
+                    handleQuizTimeout();
+                }
+            }, 1000);
+        }
+
+        function handleQuizTimeout() {
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(b => b.disabled = true);
+            const data = currentActiveQuizList[currentQuizIndex];
+            const expBox = document.getElementById('quizExplanation');
+            allButtons[data.a].classList.add('correct');
+            expBox.style.backgroundColor = "var(--border)";
+            expBox.innerText = "⏱️ Time Out! Correct choice: " + data.o[data.a];
+            expBox.style.display = "block";
+            document.getElementById('nextQuizBtn').style.display = "block";
+        }
+
+        function showQuestion() {
+            const data = currentActiveQuizList[currentQuizIndex];
+            document.getElementById('quizQuestionCounter').innerText = `Question: ${currentQuizIndex + 1}/${currentActiveQuizList.length}`;
+            document.getElementById('quizQuestion').innerText = `Q. ${data.q}`;
+            const optBox = document.getElementById('quizOptions');
+            optBox.innerHTML = "";
+            document.getElementById('quizExplanation').style.display = "none";
+            document.getElementById('nextQuizBtn').style.display = "none";
+
+            data.o.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkQuizAnswer(idx, data.a, btn);
+                optBox.appendChild(btn);
+            });
+            startQuestionTimer();
+        }
+
+        function checkQuizAnswer(selectedIdx, correctIdx, btnElement) {
+            clearInterval(quizTimerInterval);
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(b => b.disabled = true);
+            const expBox = document.getElementById('quizExplanation');
+
+            if (selectedIdx === correctIdx) {
+                btnElement.classList.add('correct');
+                quizCorrectAnswersCount++;
+                expBox.innerText = "🎯 Correct! " + currentActiveQuizList[currentQuizIndex].e;
+            } else {
+                btnElement.classList.add('wrong');
+                allButtons[correctIdx].classList.add('correct');
+                expBox.innerText = "❌ Incorrect! " + currentActiveQuizList[currentQuizIndex].e;
+            }
+            expBox.style.display = "block";
+            document.getElementById('nextQuizBtn').style.display = "block";
+        }
+
+        window.nextQuestion = function() {
+            currentQuizIndex++;
+            if (currentQuizIndex < currentActiveQuizList.length) {
+                showQuestion();
+            } else {
+                clearInterval(quizTimerInterval);
+                document.getElementById('liveQuizPlayZone').style.display = "none";
+                document.getElementById('quizScoreCardBox').style.display = "block";
+                document.getElementById('finalScoreText').innerText = `${quizCorrectAnswersCount} / ${currentActiveQuizList.length}`;
+                
+                if(currentRole !== 'admin' && currentUserName !== targetAdminEmail) {
+                    const studentCleanName = currentUserName.split('@')[0].toUpperCase();
+                    set(ref(database, 'quiz_leaderboard/' + myCleanUidKey), {
+                        name: studentCleanName,
+                        score: quizCorrectAnswersCount,
+                        timestamp: Date.now()
+                    });
+                }
+            }
+        }
+
+        window.shareScoreOnWhatsApp = function() {
+            const textMsg = `🔥 I scored ${quizCorrectAnswersCount}/${currentActiveQuizList.length} in NEOR BAMS Library "${selectedQuizSubjectTitle}" quiz matrix! Challenge me here: 👉 ${window.location.href}`;
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(textMsg)}`, '_blank');
+        }
+
+        const defaultSubjects = [
+            { id: "padartha", year: "1", title: "Padartha Vigyan", latin: "Fundamental Principles of Ayurveda" },
+            { id: "sanskrit", year: "1", title: "Sanskritam evum Ayurveda Itihas", latin: "Sanskrit Language & History" },
+            { id: "kriya", year: "1", title: "Kriya Sharir", latin: "Human Physiology" },
+            { id: "rachana", year: "1", title: "Rachana Sharir", latin: "Human Anatomy" },
+            { id: "samhita1", year: "1", title: "Samhita Adhyayan 1", latin: "Study of Classical Texts" },
+            
+            { id: "dravyaguna", year: "2", title: "Dravyaguna Vigyan", latin: "Ayurvedic Pharmacology" },
+            { id: "rasashastra", year: "2", title: "Rasashastra evum Bhaishajya Kalpana", latin: "Pharmaceutical Science" },
+            { id: "roganidan", year: "2", title: "Roga Nidan evum Vikriti Vigyan", latin: "Pathology & Diagnostics" },
+            { id: "agadatantra", year: "2", title: "Agada Tantra, Vyavahara Ayurveda", latin: "Toxicology & Jurisprudence" },
+            { id: "samhita2", year: "2", title: "Samhita Adhyayan 2", latin: "Charaka Samhita Purvardha Review" },
+            { id: "swasthavritta2", year: "2", title: "Swasthavritta evum Yoga (Part-1)", latin: "Preventive Medicine Essentials" },
+
+            { id: "kayachikitsa", year: "3", title: "Kayachikitsa", latin: "Internal Medicine" },
+            { id: "panchakarma", year: "3", title: "Panchakarma", latin: "Bio-Purification Therapies" },
+            { id: "shalya", year: "3", title: "Shalya Tantra", latin: "General Surgery" },
+            { id: "shalakya", year: "3", title: "Shalakya Tantra", latin: "Ophthalmology & ENT" },
+            { id: "swasthavritta", year: "3", title: "Swasthavritta evum Yoga", latin: "Preventive Medicine & Lifestyle" },
+            { id: "prasuti", year: "3", title: "Prasuti Tantra evum Stri Roga", latin: "Obstetrics & Gynecology" },
+            { id: "kaumarbhritya", year: "3", title: "Kaumarbhritya (Bala Roga)", latin: "Ayurvedic Pediatrics" },
+            { id: "samhita3", year: "3", title: "Samhita Adhyayan 3", latin: "Advanced Classical Text Study" }
+        ];
+
+        window.handlePdfAccess = function(name, url, isLockedFile) {
+            if (!isLockedFile || isPremiumUser || currentRole === "admin" || currentUserName === targetAdminEmail) {
+                // Tracking document schema metadata for premium functional bookmark action
+                activeOpenedPdfDataHolder = { name: name, url: url };
+
+                document.getElementById('appDashboard').style.display = 'none';
+                document.getElementById('subjectDetailPage').style.display = 'none';
+                document.getElementById('pdfViewerPage').style.display = 'block';
+                document.getElementById('pdfViewerTitle').innerText = name;
+                
+                let embedUrl = url;
+                if(url.includes('drive.google.com/file/d/')) {
+                    embedUrl = url.replace('/view?usp=sharing', '/preview').replace('/view', '/preview');
+                }
+                document.getElementById('pdfFrame').src = embedUrl;
+            } else { openPaywall(); }
+        }
+
+        window.closePdfViewer = function() {
+            activeOpenedPdfDataHolder = null;
+            document.getElementById('pdfFrame').src = "";
+            document.getElementById('pdfViewerPage').style.display = 'none';
+            if(currentSelectedSubjectId !== "") {
+                document.getElementById('subjectDetailPage').style.display = 'block';
+            } else {
+                document.getElementById('appDashboard').style.display = 'block';
+            }
+        }
+
+        window.navigateToSubject = function(subjectId) {
+            currentSelectedSubjectId = subjectId;
+            const subjectObj = defaultSubjects.find(s => s.id === subjectId);
+            
+            document.getElementById('innerPageSubjectTitle').innerText = subjectObj.title;
+            document.getElementById('innerPageSubjectProf').innerText = `Prof ${subjectObj.year}`;
+            document.getElementById('innerPageSubjectLatin').innerText = subjectObj.latin;
+
+            document.getElementById('appDashboard').style.display = 'none';
+            document.getElementById('subjectDetailPage').style.display = 'block';
+
+            renderFourColumnsView(subjectId);
+            
+            if(currentRole === 'admin' || currentUserName === targetAdminEmail) {
+                adjustAdminControlsVisibility("block");
+            } else {
+                adjustAdminControlsVisibility("none");
+            }
+        }
+
+        window.backToDashboard = function() {
+            currentSelectedSubjectId = "";
+            document.getElementById('subjectDetailPage').style.display = 'none';
+            document.getElementById('appDashboard').style.display = 'block';
+        }
+
+        function renderFourColumnsView(subjectId) {
+            const categories = ['pyq', 'notes', 'syllabus', 'flashcards'];
+            const rawFiles = serverUploads[subjectId] || {};
+
+            categories.forEach(cat => {
+                const container = document.getElementById(`box-${cat}`);
+                container.innerHTML = "";
+            });
+
+            let globalCounter = 0;
+
+            Object.keys(rawFiles).forEach(key => {
+                globalCounter++;
+                const f = rawFiles[key];
+                const cat = f.type || 'notes'; 
+                const container = document.getElementById(`box-${cat}`);
+                
+                if(container) {
+                    const isLockedFile = (globalCounter > 3);
+                    const canView = !isLockedFile || isPremiumUser || currentRole === 'admin' || currentUserName === targetAdminEmail;
+                    const deleteBtnHTML = (currentRole === "admin" || currentUserName === targetAdminEmail) ? `<button class="btn-danger" style="margin-top:4px; width:100%;" onclick="deleteResource('${subjectId}', '${key}')">Delete 🗑</button>` : "";
+                    
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = "file-link-container";
+                    itemDiv.style.flexDirection = "column";
+                    itemDiv.style.marginBottom = "10px";
+                    itemDiv.innerHTML = `
+                        <div class="file-link" style="width:100%;">
+                            <span>${canView ? '📄':'🔒'} ${f.name}</span>
+                            <span style="color:var(--primary); font-size:0.8rem; font-weight:bold;">View</span>
+                        </div>
+                        ${deleteBtnHTML}
+                    `;
+                    itemDiv.querySelector('.file-link').onclick = () => window.handlePdfAccess(f.name, f.data, isLockedFile);
+                    container.appendChild(itemDiv);
+                }
+            });
+
+            categories.forEach(cat => {
+                const container = document.getElementById(`box-${cat}`);
+                if(container.innerHTML === "") {
+                    container.innerHTML = `<p style="font-size:0.85rem; color:var(--text-light); font-style:italic; padding:5px 0;">No items found.</p>`;
+                }
+            });
+        }
+
+        window.handleCustomColumnUpload = function(categoryType) {
+            if(currentSelectedSubjectId === "") return;
+            
+            const nameInput = document.getElementById(`addName-${categoryType}`);
+            const linkInput = document.getElementById(`addLink-${categoryType}`);
+            
+            const resName = nameInput.value.trim();
+            const resLink = linkInput.value.trim();
+
+            if (!resName || !resLink) return alert("Please specify both Title and Resource URL link.");
+
+            push(ref(database, 'library_uploads/' + currentSelectedSubjectId), {
+                type: categoryType,
+                name: resName,
+                data: resLink,
+                timestamp: Date.now()
+            }).then(() => {
+                alert(`Resource published successfully inside ${categoryType.toUpperCase()} column!`);
+                nameInput.value = "";
+                linkInput.value = "";
+            });
+        }
+
+        window.deleteResource = function(subjectId, resourceKey) {
+            if(confirm("Are you sure you want to delete this resource permanently?")) {
+                remove(ref(database, `library_uploads/${subjectId}/${resourceKey}`)).then(() => {
+                    alert("Deleted successfully!");
+                });
+            }
+        }
+
+        function renderLibrary(searchTerm = "") {
+            const grid = document.getElementById('subjectsGrid');
+            grid.innerHTML = "";
+            const filtered = defaultSubjects.filter(sub => {
+                const matchesYear = currentYearFilter === 'all' || sub.year === currentYearFilter;
+                return matchesYear && sub.title.toLowerCase().includes(searchTerm.toLowerCase());
+            });
+
+            filtered.forEach(sub => {
+                const card = document.createElement('div');
+                card.className = 'subject-card';
+                card.onclick = () => navigateToSubject(sub.id);
+                
+                const rawFiles = serverUploads[sub.id] || {};
+                const filesCount = Object.keys(rawFiles).length;
+
+                card.innerHTML = `
+                    <div style="flex-grow:1;">
+                        <h3 style="font-size:1.15rem; color:var(--text);">${sub.title}</h3>
+                        <p style="font-style:italic; font-size:0.85rem; color:var(--text-light); margin-top:2px;">${sub.latin}</p>
+                        <p style="font-size:0.8rem; color:var(--primary); font-weight:bold; margin-top:8px;"><i class="fa-solid fa-folder-open"></i> ${filesCount} Folders/Files available</p>
+                    </div>
+                    <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
+                        <span class="badge">Prof ${sub.year}</span>
+                        <i class="fa-solid fa-chevron-right" style="color:var(--primary); font-size:1.1rem;"></i>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        window.logout = function() {
+            signOut(auth).then(() => {
+                isPremiumUser = false; currentUserName = ""; currentSelectedSubjectId = "";
+                document.getElementById('loginPage').style.display = 'flex';
+                document.getElementById('appDashboard').style.display = 'none';
+                document.getElementById('subjectDetailPage').style.display = 'none';
+                document.getElementById('directPaymentPage').style.display = 'none';
+                document.getElementById('userChatPage').style.display = 'none';
+                document.getElementById('adminMessagesPage').style.display = 'none';
+                document.getElementById('aiFabBtn').style.display = 'none';
+                document.getElementById('aiChatBox').style.display = 'none';
+                toggleAdminMode(false);
+            });
+        }
+
+        function updateUIForStatus() {
+            const banner = document.getElementById('statusBanner');
+            if(isPremiumUser || currentRole === 'admin' || currentUserName === targetAdminEmail) {
+                banner.className = "status-banner premium"; banner.innerHTML = "✨ PREMIUM MEMBER ACTIVE";
+            } else {
+                banner.className = "status-banner"; banner.innerHTML = `🔒 Free Tier Active <button class="btn btn-gold" style="padding:2px 10px; font-size:0.75rem; margin-left:10px;" onclick="openPaywall()">Get Premium (₹299)</button>`;
+            }
+        }
+
+        window.filterYear = function(y) {
+            currentYearFilter = y;
+            document.querySelectorAll('.year-nav .tab-btn').forEach(b => b.classList.remove('active'));
+            if(event) event.target.classList.add('active');
+            
+            const pBtn = document.getElementById('profSyllabusBtn');
+            pBtn.innerText = y === 'all' ? "📂 NCISM Syllabus (1st Prof)" : `📂 NCISM Syllabus (${y}nd Prof)`;
+            renderLibrary();
+        }
+
+        window.openPaywall = function() { document.getElementById('paywallModal').style.display = 'flex'; }
+        window.closePaywall = function() { document.getElementById('paywallModal').style.display = 'none'; }
+        window.shareApp = function() { navigator.clipboard.writeText(window.location.href); alert("App Link Copied!"); }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => renderLibrary(e.target.value));
+
+        /* =========================================================================
+           NEW CORE INTEGRATIONS: DIRECT PAYMENT, MANUAL UTR INPUT, TALK TO ADMIN, BOOKMARKS
+           ========================================================================= */
+
+        // 1. Direct UPI Gateway Engine Layout Logic
+        window.triggerPaymentGateway = function() {
+            closeWelcomeModal();
+            closePaywall();
+            document.getElementById('appDashboard').style.display = 'none';
+            document.getElementById('subjectDetailPage').style.display = 'none';
+            document.getElementById('directPaymentPage').style.display = 'block';
+        }
+
+        window.closePaymentPage = function() {
+            document.getElementById('directPaymentPage').style.display = 'none';
+            document.getElementById('appDashboard').style.display = 'block';
+        }
+
+        window.launchDirectUPIIntent = function() {
+            const upiId = "yourupi@bank"; // Replace with your real UPI ID
+            const merchantName = "NEOR%20GROUP";
+            const billingAmount = "299.00";
+            const description = "NEOR%20Premium%20Lifetime%20Access";
+            
+            const standardUriIntent = `upi://pay?pa=${upiId}&pn=${merchantName}&am=${billingAmount}&cu=INR&tn=${description}`;
+            window.location.href = standardUriIntent;
+        }
+
+        window.submitUtrVerificationRecord = function() {
+            const utrValue = document.getElementById('utrNumberInputField').value.trim();
+            if(utrValue.length !== 12 || isNaN(utrValue)) {
+                return alert("⚠️ Please provide a strictly valid 12-Digit Numeric UTR Reference Number.");
+            }
+
+            set(ref(database, 'payments/' + utrValue), {
+                userId: myCleanUidKey,
+                userEmail: currentUserName,
+                utr: utrValue,
+                status: "Pending",
+                timestamp: Date.now()
+            }).then(() => {
+                alert("🎯 UTR Verification Code Submitted Successfully! Premium features activate immediately upon Admin automated log validation checks.");
+                document.getElementById('utrNumberInputField').value = "";
+                closePaymentPage();
+            }).catch(e => alert(e.message));
+        }
+
+        // Admin Node Engine for Direct Payments Logs Management
+        function listenDirectPaymentVerificationsData() {
+            onValue(ref(database, 'payments'), (snapshot) => {
+                const box = document.getElementById('adminPaymentVerificationBox');
+                box.innerHTML = "";
+                const data = snapshot.val();
+                if(!data) {
+                    box.innerHTML = `<p style="font-size:0.85rem; color:var(--text-light);">No data found.</p>`;
+                    return;
+                }
+
+                Object.keys(data).forEach(key => {
+                    const rec = data[key];
+                    if(rec.status === "Pending") {
+                        const row = document.createElement('div');
+                        row.style.background = "var(--surface)";
+                        row.style.padding = "8px";
+                        row.style.borderRadius = "6px";
+                        row.style.marginBottom = "6px";
+                        row.style.fontSize = "0.85rem";
+                        row.style.display = "flex";
+                        row.style.justifyContent = "space-between";
+                        row.style.alignItems = "center";
+                        row.innerHTML = `
+                            <span><strong>${rec.userEmail}</strong> (UTR: ${rec.utr})</span>
+                            <button class="btn btn-gold" style="padding:4px 8px; font-size:0.75rem;" onclick="approvePaymentRecord('${rec.userId}', '${rec.utr}')">Approve ✓</button>
+                        `;
+                        box.appendChild(row);
+                    }
+                });
+                if(box.innerHTML === "") {
+                    box.innerHTML = `<p style="font-size:0.85rem; color:var(--text-light);">All payment audits cleared ✓</p>`;
+                }
+            });
+        }
+
+        window.approvePaymentRecord = function(userUid, utrKey) {
+            update(ref(database, 'payments/' + utrKey), { status: "Approved" }).then(() => {
+                update(ref(database, 'users/' + userUid), { premium: true }).then(() => {
+                    alert("User Premium Tier status initialized successfully!");
+                });
+            });
+        }
+
+
+        // 2. Talk to Admin: 1-Message Rule Chat Support Engine
+        window.openUserSupportDesk = function() {
+            document.getElementById('appDashboard').style.display = 'none';
+            document.getElementById('userChatPage').style.display = 'block';
+            
+            // Listen to support chat modifications
+            onValue(ref(database, 'support_chats/' + myCleanUidKey), (snapshot) => {
+                const container = document.getElementById('userSupportMessagesBox');
+                container.innerHTML = "";
+                const val = snapshot.val();
+
+                const textInput = document.getElementById('userSupportTextInput');
+                const sendBtn = document.getElementById('userChatSendBtn');
+
+                if(!val) {
+                    container.innerHTML = `<p style="font-size:0.85rem; color:var(--text-light); text-align:center;">Type your question below to message NEOR GROUP directly.</p>`;
+                    textInput.disabled = false;
+                    textInput.placeholder = "Type message here...";
+                    sendBtn.disabled = false;
+                    return;
+                }
+
+                // Append user message logs node
+                if(val.userMessage) {
+                    container.innerHTML += `
+                        <div style="align-self: flex-end; background:var(--accent-blue); color:white; padding:10px; border-radius:8px; margin-bottom:10px; max-width:80%; margin-left:auto;">
+                            <strong>You:</strong> ${val.userMessage}
+                        </div>
+                    `;
+                }
+
+                // Append admin reply node response channel
+                if(val.adminReply) {
+                    container.innerHTML += `
+                        <div style="align-self: flex-start; background:var(--border); color:var(--text); padding:10px; border-radius:8px; margin-bottom:10px; max-width:80%;">
+                            <strong>NEOR GROUP:</strong> ${val.adminReply}
+                        </div>
+                    `;
+                }
+
+                // 1-Message Validation Check Lock Engine
+                if(val.isReplied === false) {
+                    textInput.disabled = true;
+                    textInput.placeholder = "Waiting for Admin's reply...";
+                    sendBtn.disabled = true;
+                } else {
+                    textInput.disabled = false;
+                    textInput.placeholder = "Type message here...";
+                    sendBtn.disabled = false;
+                }
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+
+        window.closeUserSupportDesk = function() {
+            document.getElementById('userChatPage').style.display = 'none';
+            document.getElementById('appDashboard').style.display = 'block';
+        }
+
+        window.sendSupportMessageFromUser = function() {
+            const txt = document.getElementById('userSupportTextInput').value.trim();
+            if(!txt) return;
+
+            set(ref(database, 'support_chats/' + myCleanUidKey), {
+                userId: myCleanUidKey,
+                userEmail: currentUserName,
+                userMessage: txt,
+                adminReply: "",
+                isReplied: false,
+                timestamp: Date.now()
+            }).then(() => {
+                document.getElementById('userSupportTextInput').value = "";
+            });
+        }
+
+
+        // 3. Admin Messages Panel Console Management (Time Sorting, Email Filtration UI)
+        let adminLocalChatsCache = [];
+        window.openAdminMessagesDesk = function() {
+            document.getElementById('appDashboard').style.display = 'none';
+            document.getElementById('adminMessagesPage').style.display = 'block';
+            
+            // Querying support node sorted automatically by real-time timestamps array updates
+            onValue(ref(database, 'support_chats'), (snapshot) => {
+                adminLocalChatsCache = [];
+                const val = snapshot.val();
+                if(val) {
+                    Object.keys(val).forEach(k => {
+                        adminLocalChatsCache.push(val[k]);
+                    });
+                    // Strict Time Sorting (Newest entries bubble up instantly)
+                    adminLocalChatsCache.sort((a,b) => b.timestamp - a.timestamp);
+                }
+                renderAdminMessagesList();
+            });
+        }
+
+        window.closeAdminMessagesDesk = function() {
+            document.getElementById('adminMessagesPage').style.display = 'none';
+            document.getElementById('appDashboard').style.display = 'block';
+        }
+
+        window.renderAdminMessagesList = function() {
+            const container = document.getElementById('adminLiveInboxContainer');
+            container.innerHTML = "";
+            const searchVal = document.getElementById('adminUserSearchQuery').value.trim().toLowerCase();
+
+            let filteredChats = adminLocalChatsCache;
+            if(searchVal) {
+                filteredChats = adminLocalChatsCache.filter(c => c.userEmail.toLowerCase().includes(searchVal));
+            }
+
+            if(filteredChats.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:var(--text-light); padding:20px;">No message entries match the target logs query parameters.</p>`;
+                return;
+            }
+
+            filteredChats.forEach(chat => {
+                const card = document.createElement('div');
+                card.style.background = "var(--surface)";
+                card.style.border = "1px solid var(--border)";
+                card.style.borderRadius = "8px";
+                card.style.padding = "15px";
+                
+                const badgeStatus = chat.isReplied ? `<span style="color:var(--success); font-weight:bold;">[Replied]</span>` : `<span style="color:var(--danger); font-weight:bold;">[NEW - Action Required]</span>`;
+                
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid var(--border); padding-bottom:5px;">
+                        <span style="font-weight:bold; color:var(--accent-blue);"><i class="fa-solid fa-user"></i> ${chat.userEmail}</span>
+                        ${badgeStatus}
+                    </div>
+                    <p style="font-size:0.92rem; margin-bottom:5px;"><strong>User Input:</strong> ${chat.userMessage}</p>
+                    <p style="font-size:0.92rem; margin-bottom:12px; color:var(--text-light);"><strong>Current Reply:</strong> ${chat.adminReply || "None"}</p>
+                    
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="replyInput_${chat.userId}" class="input-box" placeholder="Type NEOR GROUP official reply..." style="margin-bottom:0; padding:8px;">
+                        <button class="btn" style="padding:4px 15px;" onclick="submitAdminResponseText('${chat.userId}')">Reply</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.submitAdminResponseText = function(userId) {
+            const replyString = document.getElementById(`replyInput_${userId}`).value.trim();
+            if(!replyString) return alert("Response channel buffer text fields cannot be left blank.");
+
+            update(ref(database, 'support_chats/' + userId), {
+                adminReply: replyString,
+                isReplied: true,
+                timestamp: Date.now()
+            }).then(() => {
+                alert("Reply successfully conveyed live under NEOR GROUP identity module updates.");
+            });
+        }
+
+
+        // 4. Premium Functional Bookmark Button System Components Core Integration 
+        document.getElementById('globalPdfBookmarkActionBtn').onclick = function() {
+            if(!isPremiumUser) {
+                alert("⭐ PDF Bookmarking (Save for Later) feature is strictly reserved for Premium members tier accounts only.");
+                return;
+            }
+
+            if(!activeOpenedPdfDataHolder) return;
+            
+            const generatedDocRefKey = activeOpenedPdfDataHolder.name.replace(/[.#$\[\]]/g, "_");
+            set(ref(database, `bookmarks/${myCleanUidKey}/${generatedDocRefKey}`), {
+                name: activeOpenedPdfDataHolder.name,
+                url: activeOpenedPdfDataHolder.url,
+                timestamp: Date.now()
+            }).then(() => {
+                alert("✨ Document successfully appended to your personal Dashboard Reading List folder logs!");
+            });
+        }
+
+        function syncAndRenderPremiumBookmarksList() {
+            const targetContainerPanel = document.getElementById('premiumBookmarkContainerArea');
+            const targetListBox = document.getElementById('bookmarkListViewBox');
+            
+            onValue(ref(database, `bookmarks/${myCleanUidKey}`), (snapshot) => {
+                targetListBox.innerHTML = "";
+                const data = snapshot.val();
+                
+                if(!data) {
+                    targetContainerPanel.style.display = "none";
+                    return;
+                }
+
+                targetContainerPanel.style.display = "block";
+                Object.keys(data).forEach(key => {
+                    const bookmarkItem = data[key];
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = "file-link-container";
+                    itemDiv.innerHTML = `
+                        <div class="file-link" style="width:100%;">
+                            <span>📚 ${bookmarkItem.name}</span>
+                            <span style="color:var(--accent-blue); font-size:0.8rem; font-weight:bold;">Resume Reading</span>
+                        </div>
+                    `;
+                    itemDiv.onclick = () => window.handlePdfAccess(bookmarkItem.name, bookmarkItem.url, false);
+                    targetListBox.appendChild(itemDiv);
+                });
+            });
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (user && currentUserName === "") activateUserSession(user.email, user.email === targetAdminEmail ? "admin" : "student");
+        });
+    </script>
+</body>
+</html>
